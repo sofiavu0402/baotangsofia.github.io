@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏛️ Bảo Tàng Kỳ Lạ</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            margin: 0; 
+            background: #1a120b; 
+            color: #f5f5f5; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+        /* Hiệu ứng màn hình tối đi khi đồng hồ kêu */
+        body.time-anomaly {
+            background: #000000 !important;
+            filter: brightness(20%);
+        }
+        h1 {
+            color: #e8a87c;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            margin-bottom: 5px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #a4907c;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        /* Sảnh bảo tàng chứa hiện vật */
+        .museum-hall {
+            display: grid;
+            grid-template-columns: repeat(3, 220px);
+            gap: 40px;
+            justify-content: center;
+            perspective: 1000px;
+        }
+        /* Bục trưng bày hiện vật */
+        .exhibit-pedestal {
+            background: #3c2a21;
+            border: 3px solid #634832;
+            border-radius: 8px 8px 4px 4px;
+            height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 10px;
+            box-shadow: 0 15px 25px rgba(0,0,0,0.6);
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .exhibit-pedestal:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 35px rgba(232, 168, 124, 0.2);
+            border-color: #e8a87c;
+        }
+        /* Vùng chứa Emoji hiện vật lớn */
+        .artifact {
+            font-size: 65px;
+            user-select: none;
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.3s;
+        }
+        .label {
+            background: #1a120b;
+            color: #e8a87c;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            border: 1px solid #634832;
+            letter-spacing: 1px;
+        }
+        /* --- HIỆU ỨNG TRỰC QUAN CSS CHO TỪNG ĐỐI TƯỢNG --- */
+        /* Vương miện lấp lánh */
+        .glow-active {
+            filter: drop-shadow(0 0 20px #f1c40f) brightness(1.3);
+            animation: pulse 1s infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        /* Kim đồng hồ quay cuồng */
+        .spin-active {
+            animation: spin 0.2s infinite linear;
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+        /* Khung hiển thị hộp thoại tin nhắn bí ẩn dưới đáy */
+        .dialogue-box {
+            margin-top: 40px;
+            background: rgba(44, 30, 22, 0.9);
+            border: 2px dashed #e8a87c;
+            padding: 15px 30px;
+            border-radius: 6px;
+            min-height: 55px;
+            width: 740px;
+            text-align: center;
+            font-size: 16px;
+            color: #f7e6c4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏛️ BẢO TÀNG KỲ LẠ</h1>
+    <div class="subtitle">Nhấp chuột vào các hiện vật để khám phá linh hồn của chúng...</div>
+
+    <div class="museum-hall">
+        <!-- 1. Khủng long -->
+        <div class="exhibit-pedestal" id="pedestal-dino">
+            <div class="artifact" id="art-dino">🦕</div>
+            <div class="label">KHỦNG LONG</div>
+        </div>
+
+        <!-- 2. Vương miện -->
+        <div class="exhibit-pedestal" id="pedestal-crown">
+            <div class="artifact" id="art-crown">👑</div>
+            <div class="label">VƯƠNG MIỆN</div>
+        </div>
+
+        <!-- 3. Tượng đá -->
+        <div class="exhibit-pedestal" id="pedestal-statue">
+            <div class="artifact" id="art-statue">🗿</div>
+            <div class="label">TƯỢNG ĐÁ</div>
+        </div>
+
+        <!-- 4. Gương thần -->
+        <div class="exhibit-pedestal" id="pedestal-mirror">
+            <div class="artifact" id="art-mirror">🪞</div>
+            <div class="label">GƯƠNG CỔ</div>
+        </div>
+
+        <!-- 5. Đồng hồ cổ -->
+        <div class="exhibit-pedestal" id="pedestal-clock">
+            <div class="artifact" id="art-clock">🕰️</div>
+            <div class="label">ĐỒNG HỒ</div>
+        </div>
+    </div>
+
+    <!-- Hộp thoại thông báo cốt truyện hiện vật -->
+    <div class="dialogue-box" id="msg-box">Hãy chạm vào một món đồ bất kỳ để tương tác.</div>
+
+    <!-- Tải tệp logic kịch bản xử lý trò chơi -->
+    <script src="museum-logic.js"></script>
+</body>
+</html>
+// --- KHỞI TẠO CÁC PHẦN TỬ ĐIỀU KHIỂN GIAO DIỆN ---
+const msgBox = document.getElementById('msg-box');
+const artDino = document.getElementById('art-dino');
+const artCrown = document.getElementById('art-crown');
+const artStatue = document.getElementById('art-statue');
+const artMirror = document.getElementById('art-mirror');
+const artClock = document.getElementById('art-clock');
+
+// Biến theo dõi trạng thái bấm của Tượng Đá
+let statueClickCount = 0;
+
+// Hộp âm thanh nhân tạo (Sử dụng Web Audio API tích hợp sẵn trong trình duyệt, không lo thiếu file âm thanh)
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playBeep(frequency, duration, type = 'sine') {
+    const oscillator = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    oscillator.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    oscillator.start();
+    oscillator.stop(audioCtx.currentTime + duration);
+}
+
+// --- 1. BIẾN ĐỔI: KHỦNG LONG (🦖) ---
+document.getElementById('pedestal-dino').addEventListener('click', () => {
+    // Thay đổi trạng thái mở mắt gầm rú và quay đầu nhìn người chơi
+    artDino.innerText = "🦖";
+    artDino.style.transform = "scale(1.2) rotate(-15deg)";
+    msgBox.innerText = "🔊 Khủng long mở mắt, quay đầu gầm lớn: \"ROARRR!!!\"";
+    playBeep(120, 0.6, 'sawtooth'); // Giả lập tiếng gầm trầm
+
+    // Trở về trạng thái tĩnh sau 1.5 giây nghỉ ngơi
+    setTimeout(() => {
+        artDino.innerText = "🦕";
+        artDino.style.transform = "scale(1) rotate(0deg)";
+    }, 1500);
+});
+
+// --- 2. BIẾN ĐỔI: VƯƠNG MIỆN (👑) ---
+document.getElementById('pedestal-crown').addEventListener('click', () => {
+    artCrown.classList.add('glow-active');
+    msgBox.innerText = "✨ ✨ \"Chiếc vương miện của vị vua cuối cùng...\" ✨ ✨";
+    playBeep(880, 0.1, 'sine');
+    
+    setTimeout(() => {
+        setTimeout(() => playBeep(1200, 0.1, 'sine'), 100);
+    }, 50);
+
+    // Tắt hiệu ứng phát sáng sau 3 giây
+    setTimeout(() => {
+        artCrown.classList.remove('glow-active');
+    }, 3000);
+});
+
+// --- 3. BIẾN ĐỔI: TƯỢNG ĐÁ (🗿) ---
+document.getElementById('pedestal-statue').addEventListener('click', () => {
+    statueClickCount++;
+
+    if (statueClickCount === 1) {
+        artStatue.innerText = "🗿"; // Giữ hình dạng gốc
+        artStatue.style.transform = "scale(1.1)";
+        msgBox.innerText = "😊 Bức tượng đá khẽ mỉm cười với bạn đầy ẩn ý...";
+        playBeep(300, 0.2, 'triangle');
+    } 
+    else if (statueClickCount === 2) {
+        artStatue.style.transform = "rotateY(180deg) scale(1.1)";
+        msgBox.innerText = "😐 Bức tượng đá đột ngột quay ngoắt đầu ra sau!";
+        playBeep(250, 0.2, 'triangle');
+    } 
+    else if (statueClickCount === 3) {
+        artStatue.innerText = "👁️‍🗨️"; // Đổi biểu cảm chớp mắt thần bí
+        artStatue.style.transform = "rotateY(180deg) scale(1.3)";
+        msgBox.innerText = "😈 Tượng đá bất ngờ nháy mắt dữ tợn! Chu kỳ đặt lại.";
+        playBeep(450, 0.3, 'sawtooth');
+        // Reset lại bộ đếm để người chơi lặp lại chu kỳ tương tác
+        statueClickCount = 0;
+    }
+});
+
+// --- 4. BIẾN ĐỔI: GƯƠNG THẦN (🪞) ---
+document.getElementById('pedestal-mirror').addEventListener('click', () => {
+    // Khi chủ động click, gương hiện bóng người chơi bình thường
+    artMirror.innerText = "🧑‍💼";
+    msgBox.innerText = "🪞 Gương cổ phản chiếu hình ảnh phản chiếu của chính bạn.";
+    playBeep(600, 0.1, 'sine');
+
+    setTimeout(() => {
+        artMirror.innerText = "🪞";
+    }, 1500);
+});
+
+// Cơ chế Linh Hồn Tự Động của Gương Thần: Thỉnh thoảng tự động vẫy tay trước!
+setInterval(() => {
+    // 25% tỷ lệ xảy ra ngẫu nhiên mỗi 5 giây để tạo bất ngờ thót tim
+    if (Math.random() < 0.25) {
+        artMirror.innerText = "🙋"; 
+        artMirror.style.transform = "translateX(-5px) rotate(5deg)";
+        msgBox.innerText = "👀 Bạn rợn người... Cái bóng trong gương vừa tự cử động vẫy tay với bạn!";
+        playBeep(150, 0.4, 'sine');
+
+        setTimeout(() => {
+            artMirror.innerText = "🪞";
+            artMirror.style.transform = "translateX(0) rotate(0deg)";
+        }, 2000);
+    }
+}, 5000);
+
+// --- 5. BIẾN ĐỔI: ĐỒNG HỒ CỔ (XT) ---
+document.getElementById('pedestal-clock').addEventListener('click', () => {
+    artClock.classList.add('spin-active');
+    msgBox.innerText = "🔊 Chuông vang dội! Kim đồng hồ quay cuồng phá vỡ thời không!";
+    
+    // Giả lập tiếng chuông ngân liên tục bằng chuỗi âm thanh tăng dần
+    playBeep(200, 0.5, 'square');
+    setTimeout(() => playBeep(200, 0.5, 'square'), 400);
+
+    // Kích hoạt dị tượng: Toàn bộ màn hình tối sầm đi vài giây
+    setTimeout(() => {
+        document.body.classList.add('time-anomaly');
+    }, 500);
+
+    // Khôi phục lại trật tự thời gian bình thường sau 3 giây tối tăm
+    setTimeout(() => {
+        artClock.classList.remove('spin-active');
+        document.body.classList.remove('time-anomaly');
+        msgBox.innerText = "🕰️ Thời gian đã trở lại bình thường.";
+    }, 3500);
+});
